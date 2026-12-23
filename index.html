@@ -96,6 +96,7 @@ body.cam #hud,body.cam #cap,body.cam #pops,body.cam .ov{display:none}
 #combo{position:absolute;right:calc(14px + env(safe-area-inset-right));top:calc(150px + env(safe-area-inset-top));text-align:right;font-weight:900;font-style:italic;text-shadow:0 0 10px #000,0 0 14px #ff6a1a;display:none}
 #combo.on{display:block}
 #combo b{display:block;font-size:46px;line-height:1;color:#ffe23d;transform-origin:right}
+#rivaltag,#rival{font-weight:900;color:#ffe23d;text-shadow:0 2px 0 #2a0400,0 0 10px #ff3b0a}#rivaltag{font-size:clamp(17px,4.6vmin,24px)}#rivaltag,#rival{white-space:nowrap}#rivaltag:empty,#rival:empty{display:none}#rival{font-size:clamp(13px,3.6vmin,19px)}#rtype{display:flex;flex-direction:column;gap:2px}#rtype b{font-size:clamp(19px,5vmin,28px);color:#8ff0ff}#rtype span{font-weight:800;color:#ffe23d}#rtype span:empty{display:none}body.cam #rival{display:none}
 #combo b.go{animation:bump .22s ease-out}
 #combo span{font-size:12px;letter-spacing:.2em}
 #combo i{display:block;height:4px;width:80px;margin-left:auto;background:linear-gradient(90deg,#ff2a4a,#ffe23d);transform-origin:right}
@@ -152,7 +153,7 @@ body.cam #vig,body.cam #combo,body.cam #banner,body.cam #bosscard,body.cam #tut,
 <div id="gauge"><i></i></div>
 <div id="combo"><b>0</b><span>COMBO</span><i></i></div>
 <div id="tut">👆 좌우로 끌기 · 🔺 밟고 🌀 누르기</div>
-<div id="info"><div id="zone"></div><div id="chips"></div><div id="boss"><span></span><div><i></i></div></div></div>
+<div id="info"><div id="zone"></div><div id="chips"></div><div id="rival"></div><div id="boss"><span></span><div><i></i></div></div></div>
 <div id="joy"><i></i></div>
 <button id="trick" aria-label="묘기">🌀</button>
 </div>
@@ -164,7 +165,8 @@ body.cam #vig,body.cam #combo,body.cam #banner,body.cam #bosscard,body.cam #tut,
 <div id="cap">멈추면 녹아요</div>
 <div class="ov on" id="title"><div class="box">
 <h1>용암 서핑</h1><div class="en">LAVA SURF</div>
-<div class="sub">🧊 멈추면 녹아요</div>
+<div class="sub">🧊 멈추면 녹아요<br>넌 몇 m에서 녹을까?</div>
+<div id="rivaltag"></div>
 <div class="how"><div><b>👆↔️</b>드래그</div><div><b>🪨❌</b>바위 피하기</div><div><b>🔺🌀</b>점프 묘기</div></div>
 <button class="main" id="start">▶ 시작</button>
 <div class="row"><button class="ic" id="tauto" aria-label="자동 플레이">🤖</button><button class="ic" id="tcam" aria-label="촬영 모드">🎬</button><button class="ic" id="tshot" aria-label="게시물 8장">📸</button><button class="ic" id="topt" aria-label="설정">⚙️</button></div>
@@ -183,12 +185,13 @@ body.cam #vig,body.cam #combo,body.cam #banner,body.cam #bosscard,body.cam #tut,
 </div></div>
 <div class="ov" id="over"><div class="box panel">
 <div class="sub" id="rtitle">🫠 녹았어요</div>
+<div id="rtype"><b></b><span></span></div>
 <div class="sub" id="rinfo"></div>
 <div class="row"><button class="main" id="retry">↻ 다시</button><button class="main" id="next">다음 ▶</button></div>
 <div id="reward"><div id="lvtext"></div><div class="xpbar" id="xp"><i></i></div><button id="chest"><b>🎁</b><span></span></button><div id="goal"></div></div>
 <img id="card" alt="점수 공유 카드">
 <div class="sub">👇 나보다 멀리 갈 친구 태그</div>
-<div class="row"><button id="share">📤 공유</button><button id="copy">📋 태그 문구</button><button id="ohome">🏠</button></div>
+<div class="row"><button id="share">📤 도전장 보내기</button><button id="copy">📋 태그 문구</button><button id="ohome">🏠</button></div>
 </div></div>
 <div class="ov" id="gallery"><div class="box panel" style="width:min(720px,100%)"><div class="sub">📸 게시물용 8장</div><div id="shots"></div><div class="row"><button id="saveall">⬇️ 모두 저장</button><button id="gclose">✕ 닫기</button></div></div></div>
 </div>
@@ -198,6 +201,8 @@ import * as THREE from './three.module.min.js';
 
 THREE.ColorManagement.enabled=false;
 const $=id=>document.getElementById(id);
+const rival=Math.min(999999,Math.max(0,parseInt(new URLSearchParams(location.search).get('d'),10)||0));
+if(rival){$('rivaltag').textContent='⚔️ 친구 기록 '+rival+'m · 넘을 수 있어?';$('start').textContent='⚔️ 도전하기';}
 const TEST=new URLSearchParams(location.search).has('test');
 const L=Math.PI*200,HALF=6,TAU=Math.PI*2;
 const rand=(a,b)=>a+Math.random()*(b-a);
@@ -601,6 +606,7 @@ record();
 const d=Math.floor(S.dist),sc=Math.floor(S.score);
 resultX(d);
 vResult(d);
+typeX(d);
 makeCard(d,sc);
 hud.classList.remove('on');elCap.style.opacity=0;
 show('over');
@@ -620,13 +626,23 @@ const font=(s)=>'900 '+s+'px Pretendard,"Apple SD Gothic Neo","Noto Sans KR","Ma
 c.shadowColor='#ff3b0a';c.shadowBlur=30;
 c.fillStyle='#ffd27a';c.font=font(110);c.fillText('용암 서핑',540,160);
 c.fillStyle='#fff';c.font=font(44);c.fillText('멈추면 녹아요',540,232);
+c.fillStyle='#8ff0ff';c.font=font(58);c.fillText(kind[0]+' '+kind[1],540,330);c.fillStyle='#fff';
 c.font=font(230);c.fillText(d+'m',540,1040);
 c.fillStyle='#8ff0ff';c.font=font(64);c.fillText('★ '+sc.toLocaleString('en-US'),540,1135);
 c.fillStyle='#ffe23d';c.font=font(52);c.fillText('나보다 멀리 갈 친구 태그해 👇',540,1260);
 c.shadowBlur=0;
 $('card').src=cardCv.toDataURL('image/jpeg',.92);
 }
-const tagText=()=>'용암 서핑 '+Math.floor(S.dist)+'m 갔어요 🧊🔥 나보다 멀리 갈 친구 → @';
+const TYPES=[['🫠','3초컷 슬러시형'],['🔥','콤보 중독 불꽃형'],['🪂','공중부양 인싸형'],['💰','용암 속 동전 사냥형'],['🧊','끝까지 버티는 각얼음형'],['🏄','느긋한 파도타기형']];
+let kind=TYPES[0];
+function typeX(d){
+kind=TYPES[d<200?0:V.max>=25?1:X.tricks>=5?2:X.coins>=60?3:d>=1200?4:5];
+const best=S.slot>=0?prof.best:0,near=V.foe?(d<V.foe?'😤 친구까지 '+(V.foe-d)+'m 남았어':'😎 친구 기록 '+V.foe+'m 돌파'):(X.kind==='endless'&&!S.newBest&&best>d&&best-d<=best*.3?'😤 최고 기록까지 '+(best-d)+'m':'');
+$('rtype').firstElementChild.textContent=kind[0]+' 너는 '+kind[1];
+$('rtype').lastElementChild.textContent=near;
+}
+const shareUrl=()=>location.origin+location.pathname+(X.kind==='endless'&&!S.auto&&!S.tainted?'?d='+Math.floor(S.dist):'');
+const tagText=()=>'용암 서핑 '+Math.floor(S.dist)+'m, 나는 '+kind[1]+' '+kind[0]+' 넘을 수 있으면 해봐 → @\n'+shareUrl();
 function download(url,name){const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();}
 $('share').onclick=()=>{
 cardCv.toBlob(async b=>{
@@ -1613,7 +1629,7 @@ if(S.slot>=0){useProfile(S.slot);page('lobby');}else show('title');
 }
 $('mback').onclick=()=>{if(pageNow==='lobby')show('title');else page('lobby');};
 $('next').onclick=()=>{X.stage++;play('stage');};
-const V={combo:0,comboT:0,max:0,lv:{},nextPick:130,pick:false,pickAt:0,cards:[],revive:0,orbitT:0,boltT:0,rainbow:0,gateAt:900,whaleAt:600,whaleT:-1,best:0,broke:false,fw:0,fwT:0,intro:0,demoT:4,boltIdle:0,hitN:0,shown:''};
+const V={combo:0,comboT:0,max:0,lv:{},nextPick:130,pick:false,pickAt:0,cards:[],revive:0,orbitT:0,boltT:0,rainbow:0,gateAt:900,whaleAt:600,whaleT:-1,best:0,foe:0,left:-1,broke:false,fw:0,fwT:0,intro:0,demoT:4,boltIdle:0,hitN:0,shown:''};
 const PERKS=[
 {k:'magnet',i:'🧲',n:'자석 오라',d:'얼음을 멀리서 끌어와요',r:0},
 {k:'gauge',i:'🔥',n:'불씨 주머니',d:'피버 충전 +30%',r:0},
@@ -1688,12 +1704,12 @@ const flag=new THREE.Group();
 {
 part(new THREE.TorusGeometry(7.4,.22,8,40,Math.PI),addMat(0xffd23d,.85),flag);
 const c=document.createElement('canvas');c.width=512;c.height=128;const x=c.getContext('2d');
-x.font='900 84px Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#ffe23d';x.strokeStyle='#3a0600';x.lineWidth=10;x.strokeText('🏁 내 최고',256,64);x.fillText('🏁 내 최고',256,64);
+x.font='900 84px Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#ffe23d';x.strokeStyle='#3a0600';x.lineWidth=10;const t=rival?'⚔️ 친구 기록':'🏁 내 최고';x.strokeText(t,256,64);x.fillText(t,256,64);
 const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthWrite:false}));s.scale.set(6,1.5,1);s.position.y=6.4;flag.add(s);
 flag.visible=false;scene.add(flag);
 }
 
-const elCombo=$('combo'),comboN=elCombo.querySelector('b'),comboBar=elCombo.querySelector('i'),elVig=$('vig'),elBan=$('banner'),elCard=$('bosscard'),elPick=$('pick'),elCards=$('cards'),elTut=$('tut'),elFx=$('confetti');
+const elCombo=$('combo'),comboN=elCombo.querySelector('b'),comboBar=elCombo.querySelector('i'),elVig=$('vig'),elBan=$('banner'),elCard=$('bosscard'),elPick=$('pick'),elCards=$('cards'),elTut=$('tut'),elFx=$('confetti'),elRival=$('rival');
 function replay(el){el.classList.remove('go');void el.offsetWidth;el.classList.add('go');}
 function banner(text,color){if(S.demo)return;elBan.textContent=text;elBan.style.color=color||'#fff';replay(elBan);}
 function bossCard(b){if(S.demo)return;elCard.children[1].textContent=b.i;elCard.children[2].textContent=b.n;replay(elCard);}
@@ -1766,7 +1782,7 @@ applyPerk(V.cards[i]);
 function vReset(){
 comboEnd();V.max=0;V.lv={};V.nextPick=130;V.pick=false;elPick.classList.remove('on');V.revive=up('revive');V.orbitT=2;V.boltT=3;V.rainbow=0;
 V.gateAt=S.auto?300:900;V.whaleAt=S.auto?70:600;V.whaleT=-1;V.broke=false;V.fw=0;V.intro=0;V.shown='';
-V.best=S.demo||X.kind!=='endless'?0:prof.best;
+V.foe=S.demo||S.auto||X.kind!=='endless'?0:rival;V.best=S.demo||X.kind!=='endless'?0:V.foe||prof.best;V.left=-1;$('rival').textContent='';
 whale.visible=false;gate.visible=false;gateOn=false;flag.visible=false;
 for(const o of rings){o.m.visible=false;}
 for(const o of bolts){o.g.visible=false;o.t=0;}
@@ -1776,7 +1792,7 @@ elBan.classList.remove('go');elCard.classList.remove('go');elVig.className='';
 function vStart(){
 V.intro=1.3;
 X.shield=Math.min(3,X.shield+up('shield'));
-if(!S.auto&&up('start'))startFever(up('start')*1.5);
+if(!S.auto){startFever(Math.max(2.5,up('start')*1.5));if(run.fever)run.fever--;banner('🔥 출발 부스트!','#ffe23d');}
 ringFx(0,.6,0,0xff7a20,18,1);fireworks(4);
 const fresh=!S.auto&&!cam&&S.slot>=0&&prof.runs===0;
 elTut.classList.toggle('on',fresh);
@@ -1861,9 +1877,9 @@ V.hitN-=dt;if(V.hitN<=0){V.hitN=.13;addGem(Math.sin(S.time*2.6)*3.8,-42,.9);ring
 for(let i=0;i<4;i++){const a=rand(0,Math.PI),h=Math.random();emit(Math.cos(a)*7,Math.sin(a)*7,-rand(14,40),0,0,S.speed*1.6,.7,rand(.3,.8),h<.5?1:.2,h>.25&&h<.75?1:.3,h>.5?1:.25,0);}
 }
 }
-if(flag.visible||V.best>150){
+if(flag.visible||V.best>(V.foe?20:150)){
 const d=V.best-S.dist;
-if(d<160&&d>-14&&playing&&V.best>150){flag.visible=true;flag.position.set(0,-.4,-d);}else flag.visible=false;
+if(d<160&&d>-14&&playing&&V.best>(V.foe?20:150)){flag.visible=true;flag.position.set(0,-.4,-d);}else flag.visible=false;
 }
 if(!playing){elVig.className='';return;}
 const danger=V.revive<=0&&X.shield<=0&&S.fever<=0&&S.grace<=0&&nearestThreat(-12,-2)&&Math.abs(nearestThreat(-12,-2).x-S.x)<1.4;
@@ -1874,7 +1890,8 @@ if(lvOf('score'))S.bonus+=move*.25*lvOf('score');
 if(!BS.on&&!X.clearT&&S.dist>=V.nextPick){V.nextPick+=V.nextPick<200?330:480;openPick();}
 if(!BS.on&&V.whaleT<0&&S.dist>=V.whaleAt){V.whaleAt=S.dist+(S.auto?520:780);startWhale();}
 if(!gateOn&&!BS.on&&X.kind!=='stage'&&X.kind!=='rush'&&S.dist>=V.gateAt){V.gateAt=S.dist+(S.auto?700:1200);gateOn=true;gateZ=-62;gate.visible=true;banner('🌈 앞에 무지개 문!','#8ff0ff');sfx('sine',300,1200,1,.2);}
-if(V.best>150&&!V.broke&&S.dist>V.best){V.broke=true;banner('🏆 신기록 돌파!','#ffe23d');fireworks(10);confetti(40);S.slow=.6;S.punch=1;S.flash=.5;ringFx(S.x,.6,0,0xffd23d,20,1);for(let i=0;i<5;i++)sfx('square',392*Math.pow(1.26,i),392*Math.pow(1.26,i),.3,.16,i*.08);}
+if(V.foe){const l=V.broke?0:Math.max(0,Math.ceil((V.foe-S.dist)/10)*10);if(l!==V.left){V.left=l;elRival.textContent=l?'⚔️ 친구까지 '+l+'m':'😎 친구 추월 중';}}
+if(V.best>(V.foe?20:150)&&!V.broke&&S.dist>V.best){V.broke=true;banner(V.foe?'😎 친구 제쳤다!':'🏆 신기록 돌파!','#ffe23d');fireworks(10);confetti(40);S.slow=.6;S.punch=1;S.flash=.5;ringFx(S.x,.6,0,0xffd23d,20,1);for(let i=0;i<5;i++)sfx('square',392*Math.pow(1.26,i),392*Math.pow(1.26,i),.3,.16,i*.08);}
 const orb=lvOf('orbit');
 if(orb){
 V.orbitT-=dt;
