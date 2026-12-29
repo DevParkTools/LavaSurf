@@ -21,6 +21,14 @@ const RTopt=d=>({type:floatOK?THREE.HalfFloatType:THREE.UnsignedByteType,depthBu
 const rtScene=new THREE.WebGLRenderTarget(4,4,RTopt(true));
 const rtA=new THREE.WebGLRenderTarget(4,4,RTopt(false)),rtB=new THREE.WebGLRenderTarget(4,4,RTopt(false)),rtC=new THREE.WebGLRenderTarget(4,4,RTopt(false)),rtD=new THREE.WebGLRenderTarget(4,4,RTopt(false));
 let quality=0,W=1,H=1,cam=0;
+const gfx=GX.attach({renderer,camera,comp:compMat,src:'t',uv:'vU',ao:.75,aoRadius:1.1,aoFar:70,aoColor:0x4a1206});gfx.y=.56;
+const wakeLine=GX.ribbons({scene,count:2,length:16,width:.12,alpha:.45,step:.3});
+function wakeUpdate(move,y){
+wakeLine.shift(0,0,move);
+const c=trail.c[0],on=hero.visible&&S.mode!=='over'&&S.mode!=='dead';
+for(let i=0;i<2;i++){const s=i*2-1;wakeLine.color(i,Math.min(1,c[0]*.6+.4),Math.min(1,c[1]*.6+.35),Math.min(1,c[2]*.6+.3));wakeLine.size(i,S.fever>0?.22:.12);if(on)wakeLine.push(i,S.x+s*.42,y,1);else wakeLine.fade(i);}
+wakeLine.flush(camera);
+}
 function pass(mat,target){quad.material=mat;renderer.setRenderTarget(target);renderer.render(qScene,qCam);}
 function setBuffer(w,h){
 W=w;H=h;renderer.setPixelRatio(1);renderer.setSize(w,h,false);

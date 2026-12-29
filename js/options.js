@@ -12,6 +12,7 @@ rows:[
 optFlag('screen','화면 흔들림',opt,'shake',persist),
 optFlag('screen','번쩍임',opt,'flash',persist),
 optFlag('screen','빛 번짐',opt,'bloom',persist),
+optFlag('screen','특수 효과',GX,'on',GX.save,'그림자, 구름, 속도감 효과입니다. 화면이 끊기면 꺼 주세요'),
 ...CTRL.rows({sens:'드래그 감도'}),
 optFlag('control','진동',opt,'vib',persist),
 {tab:'control',type:'note',label:'조작 방법',hint:'화면을 좌우로 끌거나 조이스틱으로 피합니다. 공중에서 짧게 누르면 묘기입니다. PC는 ←→와 Space입니다.'},

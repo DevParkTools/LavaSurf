@@ -134,6 +134,7 @@ emit(S.x+s*rand(.3,.8),wy+.15,rand(.5,1.4),s*rand(1,4)-S.vx*.35,rand(2,6),S.spee
 }
 if(S.fever>0)for(let i=0;i<2;i++){const h=Math.random();emit(S.x+rand(-.6,.6),wy+S.y+rand(.2,1.4),.9,rand(-1,1),rand(-1,2),S.speed*.5,.4,rand(.14,.42),h<.33?1:.2,h>.33&&h<.66?1:.35,h>.66?1:.4,0);}
 }
+wakeUpdate(move,wy+S.y+.12);
 ghostT-=dt;
 if(ghostT<=0&&(S.fever>0||S.air||Math.abs(S.vx)>7)&&hero.visible){
 ghostT=.045;const g=ghosts[ghostI++%GH];g.t=.3;g.m.visible=true;g.m.position.set(S.x,wy+S.y+.85,0);g.m.rotation.copy(hero.rotation);
@@ -187,7 +188,8 @@ function render(){
 compMat.uniforms.fl.value=opt.flash?clamp(S.flash,0,1):0;
 compMat.uniforms.sp.value=S.mode==='play'?clamp((S.speed-23)/18,0,1):0;
 const bloom=opt.bloom&&quality<3;
-renderer.setRenderTarget(rtScene);renderer.render(scene,camera);
+gfx.blur=S.mode==='play'?clamp((S.speed-24)/50,0,.25)+(S.fever>0?.25:0):0;steam.update(U.uTime.value);gfx.before(rtScene);
+renderer.setRenderTarget(rtScene);renderer.render(scene,camera);gfx.after(rtScene);
 if(bloom){
 brightMat.uniforms.t.value=rtScene.texture;pass(brightMat,rtA);
 blurMat.uniforms.t.value=rtA.texture;blurMat.uniforms.d.value.set(1/rtA.width,0);pass(blurMat,rtB);
