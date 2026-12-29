@@ -5,7 +5,7 @@ const keys={l:false,r:false};
 const drag={id:-1,x:0,base:0,moved:0,t:0};
 const joy={id:-1,v:0},joyEl=$('joy'),knob=joyEl.firstElementChild;
 function joyReset(){joy.id=-1;joy.v=0;knob.style.transform='';}
-function joyMove(e){const r=joyEl.getBoundingClientRect();const v=clamp((e.clientX-r.left-r.width/2)/40,-1,1);joy.v=Math.abs(v)<.12?0:v;knob.style.transform='translateX('+v*38+'px)';}
+function joyMove(e){const r=joyEl.getBoundingClientRect();const v=clamp((e.clientX-r.left-r.width/2)/(r.width*.31),-1,1);joy.v=Math.abs(v)<.12?0:v;knob.style.transform='translateX('+v*38+'px)';}
 joyEl.addEventListener('pointerdown',e=>{e.preventDefault();initAudio();joy.id=e.pointerId;joyEl.setPointerCapture(e.pointerId);S.tx=S.x;joyMove(e);});
 joyEl.addEventListener('pointermove',e=>{if(e.pointerId===joy.id)joyMove(e);});
 for(const n of['pointerup','pointercancel','lostpointercapture'])joyEl.addEventListener(n,e=>{if(e.pointerId===joy.id){joyReset();S.tx=S.x;}});
@@ -27,7 +27,7 @@ try{canvas.setPointerCapture(e.pointerId);}catch(err){}
 canvas.addEventListener('pointermove',e=>{
 if(e.pointerId!==drag.id||S.auto)return;
 const unit=Math.min(cw,ch*.75);
-const d=e.clientX-drag.x;
+const d=(e.clientX-drag.x)*CTRL.sens;
 drag.moved=Math.max(drag.moved,Math.abs(d));
 S.tx=clamp(drag.base+d/unit*15,-5.6,5.6);
 if(Math.abs(drag.base+d/unit*15)>5.6){drag.x=e.clientX;drag.base=S.tx;}
@@ -52,7 +52,7 @@ else if(S.mode==='title'&&$('title').classList.contains('on'))openSlots();
 else if(menu.classList.contains('on')&&pageNow==='lobby')play('endless');
 }
 else if(c==='KeyR'&&!MP.on){V.pick=false;elPick.classList.remove('on');if(S.mode==='over'||S.mode==='play'||S.mode==='dead'){if(S.mode==='dead')record();S.paused=false;startRun();}}
-else if(c==='Escape'){if(cam)setCam(0);else if($('opts').classList.contains('on'))closeOpts();else openOpts();}
+else if(c==='Escape'){if(cam)setCam(0);else openOpts();}
 else if(c==='KeyC')setCam((cam+1)%3);
 });
 addEventListener('keyup',e=>{
@@ -69,23 +69,10 @@ addEventListener('resize',resize);
 addEventListener('orientationchange',()=>setTimeout(resize,250));
 if(window.visualViewport)visualViewport.addEventListener('resize',resize);
 
-let optsFrom='',optsPage=false;
 function openOpts(){
-if(MP.on||$('opts').classList.contains('on')||cam||S.mode==='dead'||V.pick)return;
-optsFrom=S.mode==='play'?'':S.mode;optsPage=menu.classList.contains('on');
-if(S.mode==='play')S.paused=true;
-$('home').style.display=S.mode==='title'?'none':'';
-show('opts');
+if(MP.on||cam||S.mode==='dead'||V.pick)return;
+DPSettings.open();
 }
-function closeOpts(){
-S.paused=false;drag.id=-1;joyReset();keys.l=keys.r=false;S.tx=S.x;
-show(S.mode==='play'?'':S.mode==='over'?'over':optsFrom==='title'&&optsPage?'menu':'title');
-}
-function syncOpts(){
-for(const b of document.querySelectorAll('[data-k]')){const v=opt[b.dataset.k];b.textContent=v?'ON':'OFF';b.classList.toggle('y',v);}
-if(master)master.gain.value=opt.snd?.7:0;
-}
-for(const b of document.querySelectorAll('[data-k]'))b.onclick=()=>{opt[b.dataset.k]=!opt[b.dataset.k];persist();syncOpts();};
 function openSlots(){
 const list=$('slotlist');list.textContent='';
 save.slots.forEach((sl,i)=>{
@@ -115,7 +102,5 @@ $('hcam').onclick=()=>setCam(1);
 $('cambtn').onclick=()=>setCam((cam+1)%3);
 $('hpause').onclick=openOpts;
 $('topt').onclick=openOpts;
-$('resume').onclick=closeOpts;
-$('home').onclick=()=>{S.paused=false;record();toLobby();};
 $('ohome').onclick=toLobby;
 $('retry').onclick=()=>{initAudio();startRun();};

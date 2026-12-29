@@ -14,16 +14,17 @@ const z=S.dist-foeAt.d;
 if(z<-70||z>7)return;
 foe.visible=true;foe.position.set(foeAt.x,waveY(foeAt.x,z)+foeAt.y,z);
 }
+const AI_BASE=[22,42,80],AI_LIVE=AI_BASE.slice();
 const versus=DPMulti.setup({
 game:'LavaSurf',title:'냄비 탈출 대결',desc:'같은 냄비에서 먼저 튀겨지면 집니다. 90초를 둘 다 버티면 더 멀리 간 치즈가 이깁니다. 400m마다 상대 앞에 통후추를 뿌립니다.',
-rule:'survive',time:90,unit:'m',aiScore:[2000,2350,2700],aiSurvive:[32,55,95],attackEvery:400,attackText:'상대가 통후추를 뿌렸습니다',
+rule:'survive',time:90,unit:'m',aiScore:[2000,2350,2700],aiSurvive:AI_LIVE,attackEvery:400,attackText:'상대가 통후추를 뿌렸습니다',
 theme:{accent:'#d8261a',accentInk:'#ffffff',bg:'#fff4e0',ink:'#4a140c',line:'#7a1a10'},
-onPrepare(m){versusOn(m);initAudio();cam&&setCam(0);S.slot=-1;S.auto=false;S.paused=false;X.kind='vs';foeAt.seen=false;foeAt.d=0;startRun();},
+onPrepare(m){versusOn(m);for(let i=0;i<3;i++)AI_LIVE[i]=AI_BASE[i]*(m.ai?aiTune.of(m):1);initAudio();cam&&setCam(0);S.slot=-1;S.auto=false;S.paused=false;X.kind='vs';foeAt.seen=false;foeAt.d=0;startRun();},
 onStart(){MP.hold=false;},
 getScore:()=>Math.floor(S.dist),
 getExtra:()=>({x:Math.round(S.x*100)/100,y:Math.round(S.y*100)/100,d:Math.round(S.dist*10)/10}),
 onAttack(n){for(let i=0;i<Math.min(6,n*3);i++){let x=rand(-5.4,5.4);if(Math.abs(x-S.safe)<2.2)x=S.safe>0?S.safe-3:S.safe+3;addHz('mine',x,-44-i*7);}},
-onEnd(){MP.hold=true;foe.visible=false;},
+onEnd(r,m){aiTune.end(r,m);MP.hold=true;foe.visible=false;},
 onExit(){versusOff();foe.visible=false;S.paused=false;toTitle();}
 });
 $('bVersus').onclick=()=>versus.open();

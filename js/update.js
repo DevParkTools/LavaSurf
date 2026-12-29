@@ -200,12 +200,10 @@ pass(compMat,null);
 if(S.snap){S.snap=false;coverDraw(shotCv.getContext('2d'),canvas,1080,1350);}
 }
 
-let last=0,acc=0,frames=0,warm=3;
+let last=0;
 function loop(now){
 requestAnimationFrame(loop);
 const real=last?(now-last)/1000:.016;last=now;
 frame(real);render();
-if(warm>0){warm-=real;return;}
-if(real<.25){acc+=real;frames++;}
-if(acc>=2){const fps=frames/acc;acc=0;frames=0;if(fps<50&&quality<3&&!cam){setQuality(quality+1);warm=1;}}
+if(!cam)GFX.tick(real);
 }

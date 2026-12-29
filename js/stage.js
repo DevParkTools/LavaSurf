@@ -10,7 +10,7 @@ for(let i=0;i<shots.length;i++){shots[i].on=false;shots[i].s.visible=false;}
 for(const g of bossGroups)g.visible=false;
 BS.on=false;
 for(const k in X.items)X.items[k]=0;
-X.shield=perk.shield||0;X.ev='';X.evLeft=0;X.evT=220;X.pickT=90;X.coins=0;X.tricks=0;X.hurts=0;X.done=false;X.cleared=false;X.stars=0;X.clearT=0;
+X.shield=Math.max(perk.shield||0,!S.demo&&!S.auto&&X.kind!=='vs'?1:0);X.ev='';X.evLeft=0;X.evT=220;X.pickT=90;X.coins=0;X.tricks=0;X.hurts=0;X.done=false;X.cleared=false;X.stars=0;X.clearT=0;
 for(const k in run)run[k]=0;
 const real=!S.demo;
 const kind=real?X.kind:'endless';

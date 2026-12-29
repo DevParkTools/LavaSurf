@@ -28,17 +28,14 @@ if(!V.pick)return;
 const i=e.code==='Digit1'||e.code==='Numpad1'?0:e.code==='Digit2'||e.code==='Numpad2'?1:e.code==='Digit3'||e.code==='Numpad3'?2:-1;
 if(i>=0)choose(i);
 });
-const full=$('full');
-if(!document.documentElement.requestFullscreen)full.style.display='none';
-full.onclick=()=>{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();if(p)p.catch(()=>{});};
 let lock=null;
 function wake(){if(navigator.wakeLock&&!lock&&!document.hidden)navigator.wakeLock.request('screen').then(l=>{lock=l;l.addEventListener('release',()=>{lock=null;});},()=>{});}
 
 Object.assign(PAGES,MORE);
-syncOpts();
 equip();
-resize();
+GFX.bind(setQuality);
 resetRun();
+renderer.setRenderTarget(rtScene);renderer.compile(scene,camera);renderer.setRenderTarget(null);
 if(TEST){
 window.__lava={wear(i,b){prof.eq.c=i;prof.eq.b=b;equip();},V,PERKS,applyPerk,openPick,startWhale,S,X,BS,hz,picks,ZONES,play,page,give,startBoss,opt,save,P,rocks,gems,ramps,camera,hero,
 step(n,draw){for(let i=0;i<n;i++)frame(1/60);if(draw!==false)render();},

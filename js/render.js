@@ -24,7 +24,7 @@ let quality=0,W=1,H=1,cam=0;
 function pass(mat,target){quad.material=mat;renderer.setRenderTarget(target);renderer.render(qScene,qCam);}
 function setBuffer(w,h){
 W=w;H=h;renderer.setPixelRatio(1);renderer.setSize(w,h,false);
-const samples=quality===0?4:0;
+const samples=[4,4,2,0][quality];
 if(rtScene.samples!==samples){rtScene.dispose();rtScene.samples=samples;}
 rtScene.setSize(w,h);
 rtA.setSize(Math.max(1,w>>2),Math.max(1,h>>2));rtB.setSize(rtA.width,rtA.height);
@@ -42,7 +42,7 @@ cw=w;ch=h;
 stage.style.width=w+'px';stage.style.height=h+'px';stage.style.left=(vw-w)/2+'px';stage.style.top=(vh-h)/2+'px';
 if(cam)setBuffer(1080,cam===1?1080:1920);
 else{
-const pr=Math.min(devicePixelRatio||1,2)*[1,.82,.66,.55][quality];
+const pr=GFX.ratio(w,h);
 setBuffer(Math.round(w*pr),Math.round(h*pr));
 }
 camera.aspect=w/h;camera.updateProjectionMatrix();

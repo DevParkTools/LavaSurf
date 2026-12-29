@@ -34,7 +34,7 @@ const fv=S.fever>0,len=fv?.11:.135,live=S.mode==='play'&&!S.paused;
 if(step%4===0&&live)tone(voices[0],'sine',150,42,.16,.6,seqT);
 if(step%2===0){const f=BASS[(step>>2)%8];tone(voices[1],'sawtooth',f*(step%4===2?2:1),f*.98,len*1.8,live?.13:.08,seqT);}
 if(fv||(live?step%4===2:step%8===0))tone(voices[2],fv?'square':'triangle',LEAD[(step+((step>>5)&1)*4)%16]*(fv?1:.5),LEAD[(step+((step>>5)&1)*4)%16]*(fv?1:.5),len*1.4,fv?.07:.08,seqT);
-if(live&&step%2===1){const n=noises[3];n.f.frequency.setValueAtTime(8000,seqT);n.g.gain.setValueAtTime(.09,seqT);n.g.gain.exponentialRampToValueAtTime(.001,seqT+.05);n.g.gain.setValueAtTime(0,seqT+.055);}
+if(live&&step%2===1){const n=noises[3];n.f.frequency.setValueAtTime(8000,seqT);n.g.gain.setValueAtTime(.09*CTRL.bgm+.0001,seqT);n.g.gain.exponentialRampToValueAtTime(.001,seqT+.05);n.g.gain.setValueAtTime(0,seqT+.055);}
 seqT+=len;step++;
 }
 }
