@@ -5,14 +5,12 @@ quad.frustumCulled=false;qScene.add(quad);
 const QV=`varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.0,1.0);}`;
 const brightMat=new THREE.ShaderMaterial({uniforms:{t:{value:null},uFever:U.uFever},vertexShader:QV,depthTest:false,fragmentShader:`uniform sampler2D t;uniform float uFever;varying vec2 vU;void main(){vec3 c=texture2D(t,vU).rgb;float m=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*smoothstep(1.02,1.7,m),1.0);}`});
 const blurMat=new THREE.ShaderMaterial({uniforms:{t:{value:null},d:{value:new THREE.Vector2()}},vertexShader:QV,depthTest:false,fragmentShader:`uniform sampler2D t;uniform vec2 d;varying vec2 vU;void main(){vec3 c=texture2D(t,vU).rgb*.227;c+=(texture2D(t,vU+d*1.385).rgb+texture2D(t,vU-d*1.385).rgb)*.316;c+=(texture2D(t,vU+d*3.23).rgb+texture2D(t,vU-d*3.23).rgb)*.07;gl_FragColor=vec4(c,1.0);}`});
-const compMat=new THREE.ShaderMaterial({uniforms:{t:{value:null},b1:{value:null},b2:{value:null},bl:{value:1},fl:{value:0},sp:{value:0},uTime:U.uTime,uFever:U.uFever},vertexShader:QV,depthTest:false,fragmentShader:`
-uniform sampler2D t,b1,b2;uniform float bl,fl,sp,uTime,uFever;varying vec2 vU;
+const compMat=new THREE.ShaderMaterial({uniforms:{t:{value:null},b1:{value:null},b2:{value:null},bl:{value:1},fl:{value:0},uTime:U.uTime},vertexShader:QV,depthTest:false,fragmentShader:`
+uniform sampler2D t,b1,b2;uniform float bl,fl,uTime;varying vec2 vU;
 void main(){vec2 u=vU;u.x+=sin(u.y*38.0+uTime*6.0)*.0006*smoothstep(.45,.75,u.y)*(1.0-smoothstep(.75,.95,u.y));
 vec2 d=u-.5;float r=dot(d,d);vec3 c=texture2D(t,u).rgb;
-float ab=r*(.002+.003*uFever);c.r=mix(c.r,texture2D(t,u-d*ab).r,.8);c.b=mix(c.b,texture2D(t,u+d*ab).b,.8);
+float ab=r*.002;c.r=mix(c.r,texture2D(t,u-d*ab).r,.8);c.b=mix(c.b,texture2D(t,u+d*ab).b,.8);
 c+=(texture2D(b1,u).rgb*.32+texture2D(b2,u).rgb*.36)*bl;
-float a=atan(d.y,d.x);float line=step(.93,fract(sin(floor(a*60.0)*91.7+floor(uTime*18.0)*7.3)*4375.5))*smoothstep(.12,.42,r);
-c+=vec3(1.0,.8,.6)*line*sp*.09;
 c=c/(1.0+max(c-.9,0.0)*.7);
 c*=1.0-r*.22;c=mix(c,vec3(1.0,.9,.75),fl*.08);
 gl_FragColor=vec4(c,1.0);}`});

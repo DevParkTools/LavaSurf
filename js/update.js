@@ -5,17 +5,16 @@ const asp=camera.aspect,port=asp<1;
 let fov,cy,cz,ly,lz;
 if(port){fov=clamp(2*Math.atan(.42/asp)*180/Math.PI,62,84);cy=6.8;cz=10.2;ly=.2;lz=-9;}
 else{fov=asp>1.9?54:60;cy=5.2;cz=9.4;ly=.8;lz=-10;}
-const k=S.fever>0?1:0;
-fov+=k*7-S.punch*8+(S.speed-17)*.18;
+fov-=S.punch*2;
 if(S.mode==='title'){ly+=port?4.6:3.2;}
 camera.fov+=(fov-camera.fov)*Math.min(1,dt*8);
 let sx=0,sy=0;
-if(opt.shake&&S.shake>0){sx=rand(-1,1)*S.shake*.12;sy=rand(-1,1)*S.shake*.12;}
+if(opt.shake&&S.shake>0){sx=rand(-1,1)*S.shake*.05;sy=rand(-1,1)*S.shake*.05;}
 const follow=port?.82:.55;
-camera.position.set(S.x*follow+sx,cy+S.y*.45+sy,cz-S.punch*1.4);
+camera.position.set(S.x*follow+sx,cy+S.y*.45+sy,cz-S.punch*.4);
 look.set(S.x*(follow+.06),ly+S.y*.6,lz);
 camera.lookAt(look);
-camera.rotation.z+=(opt.shake?-S.vx*.004:0);
+camera.rotation.z+=(opt.shake?-S.vx*.0015:0);
 vCam();
 camera.updateProjectionMatrix();
 }
@@ -132,19 +131,18 @@ const s=Math.random()<.5?-1:1;
 const tc=trail.c[Math.random()*trail.c.length|0];
 emit(S.x+s*rand(.3,.8),wy+.15,rand(.5,1.4),s*rand(1,4)-S.vx*.35,rand(2,6),S.speed*rand(.3,.8),rand(.2,.55),rand(.18,.55),tc[0],tc[1],tc[2],16);
 }
-if(S.fever>0)for(let i=0;i<2;i++){const h=Math.random();emit(S.x+rand(-.6,.6),wy+S.y+rand(.2,1.4),.9,rand(-1,1),rand(-1,2),S.speed*.5,.4,rand(.14,.42),h<.33?1:.2,h>.33&&h<.66?1:.35,h>.66?1:.4,0);}
 }
 wakeUpdate(move,wy+S.y+.12);
 ghostT-=dt;
 if(ghostT<=0&&(S.fever>0||S.air||Math.abs(S.vx)>7)&&hero.visible){
 ghostT=.045;const g=ghosts[ghostI++%GH];g.t=.3;g.m.visible=true;g.m.position.set(S.x,wy+S.y+.85,0);g.m.rotation.copy(hero.rotation);
-g.m.material.color.setHSL(S.fever>0?(S.time*1.3)%1:.12,.9,.7);
+g.m.material.color.setHSL(.12,.9,.7);
 }
 for(let i=0;i<GH;i++){const g=ghosts[i];if(g.t>0){g.t-=dt;g.m.position.z+=move*.12;g.m.material.opacity=Math.max(0,g.t)*.55;g.m.scale.setScalar(.7+g.t);if(g.t<=0)g.m.visible=false;}}
 
-if(Math.random()<dt*(S.fever>0?5:1.2))erupt(craters[Math.random()*craters.length|0],false);
+if(Math.random()<dt*1.2)erupt(craters[Math.random()*craters.length|0],false);
 S.eruptT-=dt;
-if(S.eruptT<=0){S.eruptT=S.fever>0?.35:rand(1,2.2);geyser((Math.random()<.5?-1:1)*rand(7,9),rand(-55,-18),S.fever>0?1.2:.8);}
+if(S.eruptT<=0){S.eruptT=rand(1,2.2);geyser((Math.random()<.5?-1:1)*rand(7,9),rand(-55,-18),S.fever>0?1.2:.8);}
 if(Math.random()<dt*40)emit(rand(-14,14),rand(0,3),rand(-45,4),rand(-1,1),rand(1,3.5),S.speed*.5,rand(1,2.5),rand(.08,.22),1,.45,.08,-.4);
 }
 
@@ -185,10 +183,9 @@ if(fv!==lastF){lastF=fv;elGauge.classList.toggle('fv',fv);}
 if(S.air!==lastAir){lastAir=S.air;elTrick.classList.toggle('air',S.air);}
 }
 function render(){
-compMat.uniforms.fl.value=opt.flash?clamp(S.flash,0,1):0;
-compMat.uniforms.sp.value=S.mode==='play'?clamp((S.speed-23)/18,0,1):0;
+compMat.uniforms.fl.value=opt.flash?clamp(S.flash,0,1)*.6:0;
 const bloom=opt.bloom&&quality<3;
-gfx.blur=S.mode==='play'?clamp((S.speed-24)/50,0,.25)+(S.fever>0?.25:0):0;steam.update(U.uTime.value);gfx.before(rtScene);
+steam.update(U.uTime.value);gfx.before(rtScene);
 renderer.setRenderTarget(rtScene);renderer.render(scene,camera);gfx.after(rtScene);
 if(bloom){
 brightMat.uniforms.t.value=rtScene.texture;pass(brightMat,rtA);

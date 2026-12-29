@@ -137,7 +137,7 @@ hiss(2400,.18,.2);
 }
 if(S.fever>0&&playing){
 V.boltIdle-=dt;
-if(V.boltIdle<=0){V.boltIdle=rand(.5,1.1);boltFx((Math.random()<.5?-1:1)*rand(9,15),0,-rand(20,45),1.6);if(opt.flash)S.flash=Math.max(S.flash,.14);hiss(120,.5,.4);}
+if(V.boltIdle<=0){V.boltIdle=rand(.5,1.1);boltFx((Math.random()<.5?-1:1)*rand(9,15),0,-rand(20,45),1.6);hiss(120,.5,.4);}
 }
 if(S.demo&&S.mode==='title'){V.demoT-=dt;if(V.demoT<=0&&V.whaleT<0){V.demoT=11;V.whaleT=0;whale.visible=true;}}
 if(V.whaleT>=0){
@@ -192,7 +192,7 @@ if(V.orbitT<=0){const o=nearestThreat(-9,.5);if(o&&Math.abs(o.x-S.x)<3.4){V.orbi
 const bl=lvOf('bolt');
 if(bl){
 V.boltT-=dt;
-if(V.boltT<=0){const o=nearestThreat(-42,-8);if(o){V.boltT=8-bl*1.6;boltFx(o.x,waveY(o.x,o.z),o.z,2);if(opt.flash)S.flash=Math.max(S.flash,.2);hiss(150,.4,.6);zap(o);}else V.boltT=.3;}
+if(V.boltT<=0){const o=nearestThreat(-42,-8);if(o){V.boltT=8-bl*1.6;boltFx(o.x,waveY(o.x,o.z),o.z,2);hiss(150,.4,.6);zap(o);}else V.boltT=.3;}
 }
 }
 function vLand(){
