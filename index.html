@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#c4200a">
 <title>떡볶이 국물 서핑</title>
+<script src="js/rotate.js"></script>
 <meta name="description" content="치즈 한 조각이 끓는 떡볶이 국물 위에서 어묵을 타는 3D 웹게임">
 <meta property="og:title" content="떡볶이 국물 서핑">
 <meta property="og:description" content="치즈 사리가 추가되기 전에 도망쳤습니다">
@@ -41,7 +42,7 @@
 <div id="rivaltag"></div>
 <button class="main" id="start">국물 입수</button>
 <button id="bVersus">🧀 1:1 냄비 탈출 대결</button>
-<div class="row"><button class="ic" id="tauto" aria-label="자동 플레이">🤖</button><button class="ic" id="tcam" aria-label="촬영 모드">🎬</button><button class="ic" id="tshot" aria-label="게시물 8장">📸</button><button class="ic" id="topt" aria-label="설정">⚙️</button></div>
+<div class="row"><button class="ic" id="tauto" aria-label="자동 플레이">🤖</button><button class="ic" id="tcam" aria-label="촬영 모드">🎬</button><button class="ic" id="tshot" aria-label="게시물 8장">📸</button><button class="ic" id="topt" aria-label="설정">⚙️</button><button class="ic" data-rotate>🔄 화면 회전</button></div>
 </div></div>
 <div class="ov" id="slots"><div class="box panel"><div class="sub">💾 저장 칸</div><div id="slotlist" class="box"></div><button id="sback">↩ 뒤로</button></div></div>
 <div class="ov" id="menu"><div class="box panel wide"><div class="row head"><button id="mback">↩</button><div class="sub" id="mtitle"></div></div><div id="mbody"></div></div></div>
@@ -52,6 +53,7 @@
 <div class="opt">⚡ 번쩍임<button data-k="flash"></button></div>
 <div class="opt">🎵 배경음<button data-k="bgm"></button></div>
 <div class="opt">📱 진동<button data-k="vib"></button></div>
+<button data-rotate>🔄 화면 회전</button>
 <button id="full">⛶ 전체 화면</button>
 <div class="row"><button class="main" id="resume">▶</button><button id="home">🏠 처음으로</button></div>
 </div></div>
@@ -101,6 +103,7 @@
 <script defer src="js/combo.js"></script>
 <script defer src="js/rewards.js"></script>
 <script defer src="js/input.js"></script>
+<script defer src="js/rotate-button.js"></script>
 <script defer src="js/versus-common.js"></script>
 <script defer src="js/versus.js"></script>
 <script defer src="js/main.js"></script>

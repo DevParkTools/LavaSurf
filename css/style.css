@@ -164,3 +164,5 @@ button.main{background:#d8281c;border-color:#5c0a02;color:#fff7e2;box-shadow:0 5
 .grid button.daily.ready,.daily.ready{background:#ffd23a;border-color:#a51608;box-shadow:none}
 #vig.fever{box-shadow:inset 0 0 50px 8px #ffb020}
 @media (orientation:landscape){#title .box{align-items:flex-start;margin:0;width:100%;text-align:left}h1{align-items:flex-start;font-size:min(23vh,12vw)}#title .row{width:auto}}
+#title .ic[data-rotate]{width:auto;padding:0 14px;font-size:15px;font-weight:800;white-space:nowrap}
+html:not(.can-rotate) [data-rotate]{display:none}
